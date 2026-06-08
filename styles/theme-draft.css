@@ -1,0 +1,649 @@
+/* =========================================================
+   theme-draft.css — 원본 초안(40장) 충실 재현 전용 확장
+   Loaded after theme.css + overrides.css
+   Implements draft-specific components: SVG diagrams, covers,
+   framing-stack, embed-strip, bar chart, asset placeholders.
+   ========================================================= */
+
+:root {
+  /* drawio-style diagram palette */
+  --dia-box-gray: #ececec;
+  --dia-box-blue: #cfe0f3;
+  --dia-box-accentsoft: #e8ecf7;
+  --dia-stroke: #1a1a1a;
+  --dia-stroke-soft: #888888;
+  --dia-arrow: #5a5a5a;
+  --dia-red: #b83227;
+  --dia-green: #1e8449;
+}
+
+/* ---------------------------------------------------------
+   Slide title: 전 슬라이드 통일 — 가운데 정렬 + 동일 크기/높이
+   (콘텐츠 슬라이드 h2 공통 규약)
+   --------------------------------------------------------- */
+.reveal section.t-diagram h2,
+.reveal section.t-demo h2,
+.reveal section.t-paper h2,
+.reveal section.t-failure h2,
+.reveal section.t-chart h2,
+.reveal section.t-framing-stack h2 {
+  text-align: center;
+  font-size: var(--size-slide-title); /* 56px 통일 */
+  font-weight: 600;
+  line-height: 1.2;
+  /* 높이 동일화: 제목 영역을 고정 높이로 예약 (1줄 기준) */
+  min-height: calc(var(--size-slide-title) * 1.2);
+  margin: 0 0 0.4em 0;
+}
+
+/* inline 로고 제목(slide 11)도 가운데 정렬 유지 */
+.reveal h2.title-inline-logo {
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------
+   video-fill — 비디오를 슬라이드 영역에 가득 채움 (slide 12)
+   제목/부제 아래 남은 공간을 최대한 채운다.
+   --------------------------------------------------------- */
+.reveal .video-frame.video-fill {
+  max-width: none;       /* 기본 1600px 제한 해제 */
+  width: 100%;
+}
+.reveal .video-frame.video-fill video {
+  width: 100%;
+  height: 78vh;          /* 제목+부제 제외한 화면 대부분 */
+  max-height: 860px;
+  object-fit: contain;   /* 비율 유지하며 영역 채움 (잘림 없음) */
+  background: #000;
+}
+
+/* ---------------------------------------------------------
+   embed-frame — 라이브 웹페이지 임베드 (slide 26 장면요약)
+   제목 아래 남은 영역을 iframe 으로 가득 채운다.
+   --------------------------------------------------------- */
+.reveal .embed-frame {
+  width: 100%;
+}
+.reveal .embed-frame iframe {
+  width: 100%;
+  height: 78vh;
+  max-height: 860px;
+  border: 1px solid var(--dia-stroke-soft);
+  border-radius: 6px;
+  background: #fff;
+}
+.reveal .embed-frame .embed-fallback {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+  margin-top: 0.5em;
+  text-align: center;
+}
+.reveal .embed-frame .embed-fallback a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------------------------------------------------------
+   Full-bleed live embed (slide 34·35) — 제목 등 모든 요소 제거,
+   iframe 이 슬라이드 전체를 꽉 채움. safe-area padding 해제.
+   --------------------------------------------------------- */
+.reveal .slides > section.t-embed-full {
+  padding: 0;
+}
+.reveal section.t-embed-full .embed-frame,
+.reveal section.t-embed-full .embed-frame iframe {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.reveal section.t-embed-full .embed-frame {
+  position: absolute;
+  inset: 0;
+}
+
+/* t-failure / t-appendix 의 ::before 라벨 프리픽스 제거 (제목 폭·색 불균일 방지) */
+.reveal section.t-failure h2::before,
+.reveal section.t-appendix h2::before {
+  content: none;
+}
+
+/* 부제(부타이틀) — 전 슬라이드 통일: 제목 바로 아래, 가운데 정렬, 동일 폰트/크기/간격 */
+.reveal .subtitle-gray {
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+  text-align: center;
+  /* 제목 바로 아래(제목 margin-bottom 0.4em) → 부제 아래 본문 간격 통일 */
+  margin: 0 0 1.2em 0;
+}
+
+/* slide caption (하단 회색) */
+.reveal .slide-caption {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+  margin-top: 1em;
+}
+.reveal .slide-caption.center {
+  text-align: center;
+}
+
+/* 학계 표준 reference 인용 (논문 figure 출처 — slide 11·14·27) */
+.reveal .ref-cite {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+  margin-top: 0.6em;
+  line-height: 1.4;
+}
+.reveal .ref-cite .ref-venue { font-weight: 700; color: var(--color-text); }
+.reveal .ref-cite a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* 슬라이드 우하단 reference footer (선택) */
+.reveal .ref-footer {
+  position: absolute;
+  left: 96px; right: 96px; bottom: 28px;
+  font-size: 16px;
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+/* ---------------------------------------------------------
+   T-framing-stack: 같은 좌표에 문장 누적 (slide 4–7)
+   --------------------------------------------------------- */
+.reveal section.t-framing-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.reveal section.t-framing-stack h2 {
+  text-align: center;
+  margin-bottom: 1.4em;
+}
+.reveal section.t-framing-stack .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+  max-width: 1500px;
+}
+.reveal section.t-framing-stack .stack .line {
+  font-size: var(--size-body);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+.reveal section.t-framing-stack .stack .line strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------
+   SVG diagram wrapper (box-flow / fan-in / funnel / agent ...)
+   --------------------------------------------------------- */
+.reveal .svg-diagram {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1500px;
+  height: auto;
+}
+.reveal .svg-diagram.tall {
+  max-width: 1400px;
+}
+
+/* SVG primitive defaults (set via classes on <rect>/<text>/<line>) */
+.dia-box {
+  fill: var(--dia-box-gray);
+  stroke: var(--dia-stroke-soft);
+  stroke-width: 1.5;
+}
+.dia-box.blue {
+  fill: var(--dia-box-blue);
+}
+.dia-box.accentsoft {
+  fill: var(--dia-box-accentsoft);
+}
+.dia-box.plain {
+  fill: #ffffff;
+}
+.dia-box.red {
+  fill: none;
+  stroke: var(--dia-red);
+  stroke-width: 3;
+}
+/* section-flow-3 강조 박스 (Understanding / MI / Agentic 섹션 표지) — 원본 분홍 */
+.dia-box.hl {
+  fill: #ead3dd;
+  stroke: var(--dia-stroke-soft);
+}
+.dia-label {
+  fill: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 26px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.dia-label.small {
+  font-size: 20px;
+}
+.dia-label.out {
+  font-size: 24px;
+}
+.dia-edge {
+  stroke: var(--dia-arrow);
+  stroke-width: 2;
+  fill: none;
+}
+.dia-edge.thick {
+  stroke-width: 2.5;
+}
+.dia-text-accent {
+  fill: var(--color-accent);
+}
+.dia-text-red {
+  fill: var(--dia-red);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------
+   Evolution map (slide 8 / 9 — Model↔System 정렬형 매핑)
+   3 stage columns × 2 levels (Model / System), column-aligned,
+   per-column tint so Perception↔Understanding 등 대응이 보임.
+   --------------------------------------------------------- */
+/* per-column tint (left→right intensity ramp = 진화 단계) */
+.evo-box.stage1 { fill: #eef2fb; }
+.evo-box.stage2 { fill: #dde6f6; }
+.evo-box.stage3 { fill: #c9d7f0; }
+.evo-box {
+  stroke: var(--dia-stroke-soft);
+  stroke-width: 1.5;
+}
+/* section-flow-3 강조 박스: 컬럼 tint 유지 + 굵은 빨간 테두리 하이라이트 */
+.evo-box.hl-red {
+  stroke: var(--dia-red);
+  stroke-width: 4;
+}
+/* vertical dashed connector: Model column → System column */
+.evo-link {
+  stroke: var(--dia-stroke-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  fill: none;
+}
+/* left-side level label (Model / System) */
+.evo-level {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  text-anchor: end;
+  dominant-baseline: middle;
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------
+   Bar chart (slide 2 — Why Video?)
+   --------------------------------------------------------- */
+.reveal section.t-chart h2 {
+  text-align: center;
+  margin-bottom: 0.4em;
+}
+.bar-top {
+  fill: #1a56db;
+}
+.bar-rest {
+  fill: #a9c7f5;
+}
+.bar-value {
+  fill: var(--color-text);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 20px;
+  text-anchor: middle;
+}
+.bar-label {
+  fill: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  text-anchor: middle;
+}
+.bar-label.top {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------
+   embed-strip (slide 21, 27) — 임베딩 컬러 띠
+   --------------------------------------------------------- */
+.embed-strip-rect {
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+/* ---------------------------------------------------------
+   Cover slides
+   --------------------------------------------------------- */
+/* Slide 25 — dark NCP cover */
+.reveal section.cover-dark {
+  background-color: #2b2f33;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #ffffff;
+}
+.reveal section.cover-dark .ncp-logo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 0.8em;
+}
+.reveal section.cover-dark .ncp-logo .ncp-name {
+  font-size: 34px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  text-align: left;
+  line-height: 1.15;
+}
+.reveal section.cover-dark .ncp-sub {
+  font-size: var(--size-message);
+  color: #e6e6e6;
+  font-weight: 300;
+}
+.reveal section.cover-dark .ncp-sub strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Slide 32 — purple ADVoost cover */
+.reveal section.cover-purple {
+  background: linear-gradient(120deg, #6a3df0 0%, #7c4dff 45%, #5b2fd6 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  color: #ffffff;
+}
+.reveal section.cover-purple .naver-wordmark {
+  position: absolute;
+  top: 64px;
+  left: var(--safe-x);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+.reveal section.cover-purple h1 {
+  color: #ffffff;
+  font-size: 60px;
+  line-height: 1.25;
+  max-width: 90%;
+  margin-top: 80px; /* clear the absolute NAVER wordmark at top */
+}
+.reveal section.cover-purple .byline {
+  font-size: var(--size-caption);
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 1.4em;
+}
+
+/* ---------------------------------------------------------
+   Logo chip (slide 11, 17) — 제목 우측 로고 영역
+   --------------------------------------------------------- */
+.reveal .title-with-logo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.reveal .title-with-logo h2 {
+  margin-bottom: 0;
+}
+.reveal .logo-chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.reveal .logo-chip img {
+  height: 56px;
+  width: auto;
+}
+
+/* 제목 텍스트 바로 옆 인라인 로고 (slide 11) — 제목과 동일 높이 */
+.reveal h2.title-inline-logo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.reveal h2.title-inline-logo img {
+  height: 56px; /* = --size-slide-title, 제목 글자 높이에 맞춤 */
+  width: auto;
+}
+
+/* ---------------------------------------------------------
+   Asset placeholder — 파일 경로 표시 (USER 확보용)
+   미배치 시: 점선 박스 + 경로. 배치 시: <img> 가 대체.
+   --------------------------------------------------------- */
+.reveal .asset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--color-muted);
+  background: #fafafa;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  border-radius: 8px;
+  padding: 24px;
+  gap: 8px;
+  text-align: center;
+}
+.reveal .asset::before {
+  content: "🖼 파일 필요";
+  color: var(--color-warning);
+  font-weight: 700;
+}
+.reveal .asset .asset-path {
+  color: var(--color-text);
+  font-weight: 600;
+  word-break: break-all;
+}
+.reveal .asset .asset-desc {
+  color: var(--color-text-secondary);
+}
+.reveal .asset.h-small { height: 320px; }
+.reveal .asset.h-mid   { height: 480px; }
+.reveal .asset.h-large { height: 640px; }
+.reveal .asset.full    { width: 100%; }
+
+/* 공개본 영상 placeholder — 외부 호스팅 전까지 데모 카드로 표시 */
+.reveal .video-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  border: 2px solid var(--color-muted);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #2a2a4a 100%);
+  color: #fff;
+  gap: 14px;
+  text-align: center;
+  padding: 32px;
+}
+.reveal .video-placeholder .asset-label {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.reveal .video-placeholder .asset-note {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-mono);
+}
+
+/* 실제 이미지가 들어오면 사용 (placeholder 대신) */
+.reveal img.asset-img {
+  display: block;
+  max-width: 100%;
+  max-height: 720px;
+  margin: 0 auto;
+  border-radius: 4px;
+}
+/* img-hero — 단독으로 슬라이드 중앙을 채우는 대표 이미지(16·17 등) 통일 높이 */
+.reveal img.asset-img.img-hero {
+  max-height: 72vh;
+}
+/* video-frame 안의 단독 이미지/GIF(13·30)도 데모 영상과 동일한 높이감으로 통일 */
+.reveal section.t-demo .video-frame img.asset-img {
+  max-height: 72vh;
+}
+
+/* two-up / three-up image grids */
+.reveal .img-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 0.6em;
+}
+.reveal .img-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 32px;
+  margin-top: 0.6em;
+}
+.reveal .col-label {
+  font-size: var(--size-body);
+  font-weight: 600;
+  margin-bottom: 0.4em;
+}
+.reveal .col-label.center { text-align: center; }
+
+/* split layout: diagram/table side by side (slide 27) */
+.reveal .split-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.reveal .split-2 .stack-v {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------------------------------------------------------
+   Service logo row (slide 3 — Video in Naver)
+   통일성: 동일 크기 카드 N개를 가운데 정렬 1열로. 각 카드는
+   로고 placeholder(점선) + 서비스명 라벨. 파일 배치 시 img.asset-img 로 교체.
+   --------------------------------------------------------- */
+.reveal .logo-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 48px;
+  flex-wrap: wrap;
+  margin-top: 1.6em;
+}
+.reveal .logo-card {
+  flex: 0 0 auto;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+/* 로고 슬롯 — 모든 카드 동일 크기(통일성) */
+.reveal .logo-card .logo-slot {
+  width: 220px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reveal .logo-card .logo-slot .asset {
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  padding: 12px;
+}
+.reveal .logo-card .logo-slot img.asset-img {
+  max-width: 100%;
+  max-height: 140px;
+  object-fit: contain;
+}
+.reveal .logo-card .logo-name {
+  font-size: var(--size-body);
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+}
+
+/* nested bullet hierarchy (slide 34, 35) — 레벨별 위계 */
+.reveal .bullets-deep {
+  margin-top: 0.6em;
+}
+.reveal .bullets-deep ul {
+  margin-left: 1.2em;
+}
+.reveal .bullets-deep > ul > li {
+  font-size: var(--size-body);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.4em;
+}
+.reveal .bullets-deep ul ul > li {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--color-text);
+}
+.reveal .bullets-deep ul ul ul > li {
+  font-size: 23px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+/* table emphasis row (slide 27) */
+.reveal table tr.row-highlight td {
+  background: #fdecea;
+  border-top: 2px solid var(--dia-red);
+  border-bottom: 2px solid var(--dia-red);
+}
+.reveal table.compact th,
+.reveal table.compact td {
+  padding: 10px 16px;
+  font-size: 22px;
+}
+
+/* demo link (slide 37) */
+.reveal .demo-link {
+  font-family: var(--font-mono);
+  font-size: var(--size-body);
+  color: var(--color-accent);
+}
+
+/* QR (slide 40) */
+.reveal .qr-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.2em;
+}
+.reveal .qr-wrap .asset {
+  width: 360px;
+  height: 360px;
+}
+.reveal .qr-wrap .qr-img {
+  width: 360px;
+  height: 360px;
+  object-fit: contain;
+}

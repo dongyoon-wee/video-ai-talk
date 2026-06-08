@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>비디오 이해와 편집을 위한 AI 기술 — 원본 초안 재현 (37)</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="stylesheet" href="styles/theme.css" />
+    <link rel="stylesheet" href="styles/overrides.css" />
+    <link rel="stylesheet" href="styles/theme-draft.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <!-- ===================================================
+             SVG reusable defs (arrow marker) — injected once
+             =================================================== -->
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#5a5a5a" />
+            </marker>
+          </defs>
+        </svg>
+
+        <!-- ============ Slide 1 — 표지 ============ -->
+        <section class="t-title" data-sensitivity="public">
+          <h1>비디오 이해와 편집을 위한<br /><span style="font-weight:700">AI 기술</span></h1>
+          <p class="subtitle">TODAY date <!-- [ASK 1-1] 실제 발표일로 치환 --></p>
+          <p class="byline">Naver Cloud, Vision, 위동윤</p>
+        </section>
+
+        <!-- ============ Slide 2 — Why Video? (bar chart) ============ -->
+        <section class="t-chart" data-sensitivity="public">
+          <h2>Why Video?</h2>
+          <p class="subtitle-gray">이제 비디오는 정보 전달의 주요 매개체입니다.</p>
+          <!-- 막대 차트: 11개 서비스. 상위 3개 진한 파랑 강조 -->
+          <svg class="svg-diagram" viewBox="0 0 1500 620" role="img"
+               aria-label="서비스별 비디오 이용 비율 막대 그래프">
+            <!-- bars: x base, width 90, gap. baseY=480, scale: value*4.6 -->
+            <!-- 87.0 네이버 -->
+            <rect class="bar-top"  x="40"   y="80"  width="90" height="400" />
+            <text class="bar-value" x="85"  y="68">87.0</text>
+            <!-- 79.9 유튜브 -->
+            <rect class="bar-top"  x="170"  y="113" width="90" height="367" />
+            <text class="bar-value" x="215" y="101">79.9</text>
+            <!-- 65.8 구글 -->
+            <rect class="bar-top"  x="300"  y="178" width="90" height="302" />
+            <text class="bar-value" x="345" y="166">65.8</text>
+            <!-- 38.6 인스타그램 -->
+            <rect class="bar-rest" x="430"  y="302" width="90" height="178" />
+            <text class="bar-value" x="475" y="290">38.6</text>
+            <!-- 34.0 나무위키 -->
+            <rect class="bar-rest" x="560"  y="324" width="90" height="156" />
+            <text class="bar-value" x="605" y="312">34.0</text>
+            <!-- 33.9 카카오톡 -->
+            <rect class="bar-rest" x="690"  y="324" width="90" height="156" />
+            <text class="bar-value" x="735" y="312">33.9</text>
+            <!-- 29.1 다음 -->
+            <rect class="bar-rest" x="820"  y="346" width="90" height="134" />
+            <text class="bar-value" x="865" y="334">29.1</text>
+            <!-- 17.8 ChatGPT -->
+            <rect class="bar-rest" x="950"  y="398" width="90" height="82" />
+            <text class="bar-value" x="995" y="386">17.8</text>
+            <!-- 11.9 페이스북 -->
+            <rect class="bar-rest" x="1080" y="425" width="90" height="55" />
+            <text class="bar-value" x="1125" y="413">11.9</text>
+            <!-- 10.7 X -->
+            <rect class="bar-rest" x="1210" y="431" width="90" height="49" />
+            <text class="bar-value" x="1255" y="419">10.7</text>
+
+            <!-- baseline -->
+            <line x1="30" y1="480" x2="1320" y2="480" stroke="#d8d8d8" stroke-width="1.5" />
+
+            <!-- labels [ASK 2-1] 로고 대신 텍스트 (assets/images/logos/) -->
+            <text class="bar-label top" x="85"   y="510">네이버</text>
+            <text class="bar-label top" x="215"  y="510">유튜브</text>
+            <text class="bar-label top" x="345"  y="510">구글</text>
+            <text class="bar-label" x="475"  y="510">인스타그램</text>
+            <text class="bar-label" x="605"  y="510">나무위키</text>
+            <text class="bar-label" x="605"  y="532">/위키백과</text>
+            <text class="bar-label" x="735"  y="510">카카오톡</text>
+            <text class="bar-label" x="735"  y="532">(#검색)</text>
+            <text class="bar-label" x="865"  y="510">다음</text>
+            <text class="bar-label" x="995"  y="510">ChatGPT</text>
+            <text class="bar-label" x="995"  y="532">(쳇GPT)</text>
+            <text class="bar-label" x="1125" y="510">페이스북</text>
+            <text class="bar-label" x="1255" y="510">X</text>
+            <text class="bar-label" x="1255" y="532">(구 트위터)</text>
+          </svg>
+          <p class="ref-cite center">
+            Figure from
+            <a href="https://www.mk.co.kr/news/it/10952368" target="_blank" rel="noopener">매일경제 (mk.co.kr) 보도</a>,
+            <span class="ref-venue">매일경제</span>, 2024.
+          </p>
+        </section>
+
+        <!-- ============ Slide 3 — Video in Naver ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>Video in Naver</h2>
+          <p class="subtitle-gray">어떻게 비디오를 유저들이 더 많이 볼 수 있게 할까?</p>
+          <!-- 네이버 서비스 로고 5종 (USER, 2026-06-05). 동일 크기 카드 1열 — 통일성.
+               서비스 이름 라벨 제거 (USER, 2026-06-05) — 로고만 표시. -->
+          <div class="logo-row">
+            <div class="logo-card">
+              <div class="logo-slot">
+                <img class="asset-img" src="assets/images/logos/chzzk.png" alt="치지직" />
+              </div>
+            </div>
+            <div class="logo-card">
+              <div class="logo-slot">
+                <img class="asset-img" src="assets/images/logos/naver-clip.png" alt="네이버 CLIP" />
+              </div>
+            </div>
+            <div class="logo-card">
+              <div class="logo-slot">
+                <img class="asset-img" src="assets/images/logos/mybox.png" alt="MYBOX" />
+              </div>
+            </div>
+            <div class="logo-card">
+              <div class="logo-slot">
+                <img class="asset-img" src="assets/images/logos/naver-tv.png" alt="네이버 TV" />
+              </div>
+            </div>
+            <div class="logo-card">
+              <div class="logo-slot">
+                <img class="asset-img" src="assets/images/logos/naver-shopping-live.png" alt="네이버 쇼핑라이브" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- (구 4·5·6·7 질문 누적 framing 슬라이드 — v2 원본에서 제거됨) -->
+
+        <!-- ============ Slide 4 — AI Model의 진화 (Model-level, 정렬형) ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>AI Model의 진화</h2>
+          <svg class="svg-diagram" viewBox="0 0 1400 360" role="img"
+               aria-label="Model-level 진화: Perception → Multimodal Generation → Reasoning">
+            <text class="evo-level" x="150" y="190">Model</text>
+            <rect class="evo-box stage1" x="200"  y="120" width="320" height="140" rx="6" />
+            <text class="dia-label" x="360" y="190">Perception</text>
+            <line class="dia-edge" x1="520" y1="190" x2="630" y2="190" marker-end="url(#arrow)" />
+            <rect class="evo-box stage2" x="630"  y="120" width="320" height="140" rx="6" />
+            <text class="dia-label" x="790" y="190">Multimodal Generation</text>
+            <line class="dia-edge" x1="950" y1="190" x2="1060" y2="190" marker-end="url(#arrow)" />
+            <rect class="evo-box stage3" x="1060" y="120" width="320" height="140" rx="6" />
+            <text class="dia-label" x="1220" y="190">Reasoning</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 5 — 시스템의 진화 (Model↔System 정렬형 매핑) ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>시스템의 진화</h2>
+          <p class="subtitle-gray">모델의 진화에 맞춰 시스템도 진화하고 있습니다</p>
+          <svg class="svg-diagram" viewBox="0 0 1480 560" role="img"
+               aria-label="Model-level과 System-level 진화의 단계별 정렬 매핑">
+            <!-- vertical dashed connectors: 각 컬럼의 Model → System 대응 -->
+            <line class="evo-link" x1="370"  y1="210" x2="370"  y2="350" />
+            <line class="evo-link" x1="820"  y1="210" x2="820"  y2="350" />
+            <line class="evo-link" x1="1270" y1="210" x2="1270" y2="350" />
+
+            <!-- level labels -->
+            <text class="evo-level" x="150" y="140">Model</text>
+            <text class="evo-level" x="150" y="420">System</text>
+
+            <!-- row 1: Model-level (slide 8과 동일) — 박스 확대, 라벨 26px 통일 -->
+            <rect class="evo-box stage1" x="200"  y="70"  width="340" height="140" rx="6" />
+            <text class="dia-label" x="370" y="145">Perception</text>
+            <line class="dia-edge" x1="540" y1="140" x2="650" y2="140" marker-end="url(#arrow)" />
+            <rect class="evo-box stage2" x="650"  y="70"  width="340" height="140" rx="6" />
+            <text class="dia-label" x="820" y="128">Multimodal</text>
+            <text class="dia-label" x="820" y="162">Generation</text>
+            <line class="dia-edge" x1="990" y1="140" x2="1100" y2="140" marker-end="url(#arrow)" />
+            <rect class="evo-box stage3" x="1100" y="70"  width="340" height="140" rx="6" />
+            <text class="dia-label" x="1270" y="145">Reasoning</text>
+
+            <!-- row 2: System-level — 박스 확대, 모든 라벨 26px(.dia-label) 통일 -->
+            <rect class="evo-box stage1" x="200"  y="350" width="340" height="140" rx="6" />
+            <text class="dia-label" x="370" y="425">Understanding</text>
+            <line class="dia-edge" x1="540" y1="420" x2="650" y2="420" marker-end="url(#arrow)" />
+            <rect class="evo-box stage2" x="650"  y="350" width="340" height="140" rx="6" />
+            <text class="dia-label" x="820" y="408">Multimodal</text>
+            <text class="dia-label" x="820" y="442">Intelligence</text>
+            <line class="dia-edge" x1="990" y1="420" x2="1100" y2="420" marker-end="url(#arrow)" />
+            <rect class="evo-box stage3" x="1100" y="350" width="340" height="140" rx="6" />
+            <text class="dia-label" x="1270" y="408">Agentic Editing</text>
+            <text class="dia-label" x="1270" y="442">Workflow</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 6 — Understanding System (3박스, Understanding 강조) ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>Understanding System</h2>
+          <p class="subtitle-gray">Perception 모델을 기반으로 정보를 인식, 이해합니다.</p>
+          <svg class="svg-diagram" viewBox="0 0 1400 320" role="img"
+               aria-label="Understanding(강조) → Multimodal Intelligence → Agentic Editing Workflow">
+            <rect class="evo-box stage1 hl-red" x="60"   y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="240" y="170">Understanding</text>
+            <line class="dia-edge" x1="420" y1="170" x2="530" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage2" x="530"  y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="710" y="152">Multimodal</text>
+            <text class="dia-label" x="710" y="186">Intelligence</text>
+            <line class="dia-edge" x1="890" y1="170" x2="1000" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage3" x="1000" y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="1180" y="152">Agentic Editing</text>
+            <text class="dia-label" x="1180" y="186">Workflow</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 7 — Understanding System #1 - AutoCam ============ -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2 class="title-inline-logo">
+            Understanding System #1 - AutoCam<img src="assets/images/vlive-logo.png" alt="VLIVE" />
+          </h2>
+          <div class="video-frame video-fill">
+            <div class="video-placeholder">
+              <div class="asset-label">▶ AutoCam 데모</div>
+              <div class="asset-note">영상은 발표 시 재생 (외부 호스팅 예정)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 8 — AutoCam - Pose Tracking (문제) ============ -->
+        <section class="t-failure" data-sensitivity="internal-ok">
+          <h2>AutoCam - Pose Tracking</h2>
+          <p class="subtitle-gray">Pose Tracking makes drift due to occlusion</p>
+          <div class="video-frame video-fill">
+            <div class="video-placeholder">
+              <div class="asset-label">▶ Pose Tracking 데모</div>
+              <div class="asset-note">영상은 발표 시 재생 (외부 호스팅 예정)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 9 — AutoCam - System with refinement loop ★ ============ -->
+        <section class="t-diagram" data-sensitivity="internal-ok">
+          <h2>AutoCam - System with refinement loop</h2>
+          <p class="subtitle-gray">Refine False Tracklet by Online Learning via Dynamic Sampling</p>
+          <svg class="svg-diagram tall" viewBox="0 0 1520 600" role="img"
+               aria-label="refinement loop: 영상 → Pose Tracking → Refine False Tracklet → Refined / 하단 online learning 루프">
+            <!-- ── video source (left) ── -->
+            <rect x="60" y="190" width="150" height="110" rx="10" fill="#0f6e6e" />
+            <rect x="60" y="190" width="150" height="16" fill="#0a4f4f" />
+            <rect x="60" y="284" width="150" height="16" fill="#0a4f4f" />
+            <polygon points="115,222 115,268 158,245" fill="#ffffff" />
+            <text class="dia-label small" x="135" y="340" fill="#5a5a5a">Input video</text>
+
+            <!-- ── top path: detection → refine → output ── -->
+            <rect class="dia-box" x="300" y="180" width="300" height="120" rx="6" />
+            <text class="dia-label" x="450" y="240">Pose Tracking</text>
+
+            <rect class="dia-box blue" x="700" y="180" width="300" height="120" rx="6" />
+            <text class="dia-label small" x="850" y="228">Refine</text>
+            <text class="dia-label small" x="850" y="258">False Tracklet</text>
+
+            <rect class="dia-box accentsoft" x="1100" y="180" width="340" height="120" rx="6" />
+            <text class="dia-label small" x="1270" y="228">Refined</text>
+            <text class="dia-label small" x="1270" y="258">pose tracking</text>
+
+            <!-- arrows along top path -->
+            <line class="dia-edge thick" x1="210" y1="240" x2="300" y2="240" marker-end="url(#arrow)" />
+            <line class="dia-edge thick" x1="600" y1="240" x2="700" y2="240" marker-end="url(#arrow)" />
+            <line class="dia-edge thick" x1="1000" y1="240" x2="1100" y2="240" marker-end="url(#arrow)" />
+
+            <!-- ── bottom path: online learning loop ── -->
+            <rect class="dia-box blue" x="300" y="420" width="300" height="120" rx="6" />
+            <text class="dia-label small" x="450" y="468">Gather</text>
+            <text class="dia-label small" x="450" y="498">Data samples</text>
+
+            <rect class="dia-box blue" x="700" y="420" width="300" height="120" rx="6" />
+            <text class="dia-label" x="850" y="480">Train Re-ID</text>
+
+            <!-- down: Pose Tracking → Gather (dynamic sampling) -->
+            <line class="dia-edge" x1="450" y1="300" x2="450" y2="420" marker-end="url(#arrow)" />
+            <text class="dia-label small" x="470" y="365" text-anchor="start" fill="#5a5a5a">dynamic</text>
+            <text class="dia-label small" x="470" y="392" text-anchor="start" fill="#5a5a5a">sampling</text>
+            <!-- right: Gather → Train Re-ID -->
+            <line class="dia-edge" x1="600" y1="480" x2="700" y2="480" marker-end="url(#arrow)" />
+            <!-- up: Train Re-ID → Refine False Tracklet (online learning feedback) -->
+            <line class="dia-edge" x1="850" y1="420" x2="850" y2="300" marker-end="url(#arrow)" />
+            <text class="dia-label small" x="870" y="365" text-anchor="start" fill="#1864ab">online</text>
+            <text class="dia-label small" x="870" y="392" text-anchor="start" fill="#1864ab">learning</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 10 — AutoCam - Refined Tracking (결과) ============ -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2>AutoCam - Refined Tracking</h2>
+          <p class="subtitle-gray">ReID 연구를 통한 기반기술 개선</p>
+          <div class="video-frame video-fill">
+            <div class="video-placeholder">
+              <div class="asset-label">▶ Refined Tracking 데모</div>
+              <div class="asset-note">영상은 발표 시 재생 (외부 호스팅 예정)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 11 — AutoCam - Related Research (논문 2개) ============ -->
+        <section class="t-paper" data-sensitivity="public">
+          <h2>AutoCam - Related Research</h2>
+          <p class="subtitle-gray">ReID research</p>
+          <div class="img-grid-2">
+            <div>
+              <div class="col-label">First ReID applied attention</div>
+              <img class="asset-img" src="assets/images/read-figure.png" alt="READ: Reciprocal Attention Discriminator architecture" />
+              <p class="ref-cite center">
+                M. Shim, H.-I. Ho, J. Kim, D. Wee,
+                <a href="https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123590324.pdf" target="_blank" rel="noopener">“READ: Reciprocal Attention Discriminator for Image-to-Video Re-Identification”</a>,
+                <span class="ref-venue">ECCV 2020</span>.
+              </p>
+            </div>
+            <div>
+              <div class="col-label">Disentangle pose from ReID with GAN</div>
+              <img class="asset-img" src="assets/images/learning-from-dances-figure.png" alt="Learning from Dances: pose-disentangled GAN ReID architecture" />
+              <p class="ref-cite center">
+                H.-I. Ho, M. Shim, D. Wee,
+                <a href="https://github.com/azuxmioy/ST-ReIDNet" target="_blank" rel="noopener">“Learning from Dances: Pose-Invariant Re-Identification for Multi-Person Tracking”</a>,
+                <span class="ref-venue">ICASSP 2020</span>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 12 — AutoCam - Fail case (시장 파악) ============ -->
+        <section class="t-failure" data-sensitivity="internal-ok">
+          <h2>AutoCam - Fail case</h2>
+          <p class="subtitle-gray">시장을 파악하자</p>
+          <div class="img-grid-2">
+            <div class="asset h-mid full">
+              <span class="asset-path">assets/images/autocam-search.png</span>
+              <span class="asset-desc">#AutoCam 검색결과 그리드</span>
+            </div>
+            <div class="asset h-mid full">
+              <span class="asset-path">assets/images/fancam-cameras.png</span>
+              <span class="asset-desc">무대 앞 망원 카메라 팬들 사진</span>
+            </div>
+          </div>
+          <p class="slide-caption">직캠 시장이 이미 존재 → 자동화 가치 재확인</p>
+        </section>
+
+        <!-- ============ Slide 13 — Understanding System #2 - Keyword Highlight ============ -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2 class="title-inline-logo">
+            Understanding System #2 - Keyword Highlight<img src="assets/images/logos/naver-shopping-live.png" alt="네이버 쇼핑라이브" />
+          </h2>
+          <p class="subtitle-gray">긴 영상에서 중요한 부분만 추출</p>
+          <!-- [자산] assets/images/shoppinglive-highlihgt.png -->
+          <div class="video-frame">
+            <img class="asset-img" src="assets/images/shoppinglive-highlihgt.png" alt="쇼핑라이브 하이라이트 기능 UI" />
+          </div>
+        </section>
+
+        <!-- ============ Slide 14 — Keyword Highlight - Temporal Action Localization ============ -->
+        <section class="t-paper" data-sensitivity="public">
+          <h2>Keyword Highlight - Temporal Action Localization</h2>
+          <p class="subtitle-gray">긴 영상에서 특정 이벤트, 행동이 있는 구간 추출</p>
+          <div class="img-grid-2">
+            <div>
+              <div class="col-label center">ActivityNet example</div>
+              <img class="asset-img" src="assets/images/activitynet.jpg" alt="ActivityNet temporal action localization example" />
+            </div>
+            <div>
+              <div class="col-label center">Decomposed TAL</div>
+              <img class="asset-img" src="assets/images/tal-architecture.png" alt="Decomposed cross-modal distillation architecture (Training / Inference)" />
+            </div>
+          </div>
+          <p class="ref-footer">
+            P. Lee, T. Kim, M. Shim, D. Wee, H. Byun,
+            <a href="https://arxiv.org/abs/2303.17285" target="_blank" rel="noopener">“Decomposed Cross-modal Distillation for RGB-based Temporal Action Detection”</a>,
+            <span class="ref-venue">CVPR 2023</span>.
+          </p>
+        </section>
+
+        <!-- ============ Slide 15 — Keyword Highlight - Problem ============ -->
+        <section class="t-failure" data-sensitivity="public">
+          <h2>Keyword Highlight - Problem</h2>
+          <p class="subtitle-gray">하이라이트는 정확한 구간 분할이 중요합니다</p>
+          <div class="video-frame video-fill">
+            <div class="video-placeholder">
+              <div class="asset-label">▶ 1박2일 4부 (1:25–1:30)</div>
+              <div class="asset-note">영상은 발표 시 재생 (외부 호스팅 예정)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 16 — Keyword Highlight - Shot Boundary Detection ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>Keyword Highlight - Shot Boundary Detection</h2>
+          <p class="subtitle-gray">RGB histogram의 변화로 정확한 Shot 경계를 찾아냅니다</p>
+          <!-- 좌측 placeholder 제거, 우측 SBD 설명 이미지를 중앙에 크게 (USER, 2026-06-05) -->
+          <img class="asset-img img-hero" src="assets/images/sbd_설명.png" alt="Shot Boundary Detection — RGB histogram 변화로 shot 경계 검출" />
+        </section>
+
+        <!-- ============ Slide 17 — Keyword Highlight - Keyword Tagging ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>Keyword Highlight - Keyword Tagging</h2>
+          <p class="subtitle-gray">비디오 모델을 통해 유사한 Shot을 묶고, 키워드 태깅을 합니다</p>
+          <!-- 우측(CLIP) 제거, 좌측 구간분할 이미지를 중앙에 크게 (USER, 2026-06-05) -->
+          <img class="asset-img img-hero" src="assets/images/구간분할.png" alt="비디오 모델로 유사 Shot 묶기 → 키워드 태깅 구간 분할" />
+        </section>
+
+        <!-- (구 22 "Video Understanding System" 2박스 — v2 원본에서 제거됨) -->
+
+        <!-- ============ Slide 18 — Multimodal Intelligence System (3박스, MI 강조) [신규] ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>Multimodal Intelligence System</h2>
+          <p class="subtitle-gray">인식, 이해한 정보를 통합하고 재생성 합니다.</p>
+          <svg class="svg-diagram" viewBox="0 0 1400 320" role="img"
+               aria-label="Understanding → Multimodal Intelligence(강조) → Agentic Editing Workflow">
+            <rect class="evo-box stage1" x="60"   y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="240" y="170">Understanding</text>
+            <line class="dia-edge" x1="420" y1="170" x2="530" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage2 hl-red" x="530"  y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="710" y="152">Multimodal</text>
+            <text class="dia-label" x="710" y="186">Intelligence</text>
+            <line class="dia-edge" x1="890" y1="170" x2="1000" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage3" x="1000" y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="1180" y="152">Agentic Editing</text>
+            <text class="dia-label" x="1180" y="186">Workflow</text>
+          </svg>
+        </section>
+
+        <!-- (Slide 19 — Multimodal Intelligence System fan-in — USER 2026-06-05 제거됨) -->
+
+        <!-- ============ Slide 20 — Media Intelligence (fan-in 도식만) ============ -->
+        <!-- USER 2026-06-05: 좌측 구간분할.png 제거, 우측 fan-in 도식만 중앙에 크게. -->
+        <section class="t-diagram" data-sensitivity="internal-ok">
+          <h2>Media Intelligence</h2>
+          <svg class="svg-diagram" viewBox="0 0 1400 520" role="img"
+               aria-label="AutoCam·키워드 하이라이트·음성 인식 → 정보의 통합/생성">
+            <rect class="dia-box" x="60" y="40"  width="380" height="120" rx="6"/>
+            <text class="dia-label" x="250" y="105">AutoCam</text>
+            <rect class="dia-box" x="60" y="200" width="380" height="120" rx="6"/>
+            <text class="dia-label" x="250" y="265">키워드 하이라이트</text>
+            <rect class="dia-box" x="60" y="360" width="380" height="120" rx="6"/>
+            <text class="dia-label" x="250" y="425">음성 인식</text>
+            <line class="dia-edge thick" x1="440" y1="100" x2="900" y2="250" marker-end="url(#arrow)"/>
+            <line class="dia-edge thick" x1="440" y1="260" x2="900" y2="260" marker-end="url(#arrow)"/>
+            <line class="dia-edge thick" x1="440" y1="420" x2="900" y2="270" marker-end="url(#arrow)"/>
+            <rect class="dia-box accentsoft" x="900" y="180" width="440" height="160" rx="6"/>
+            <text class="dia-label" x="1120" y="248">정보의 통합</text>
+            <text class="dia-label" x="1120" y="288">/ 생성</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 21 — Media Intelligence (좌 구간분할 + 우 fan-in) ============ -->
+        <!-- USER 2026-06-05: 데모 영상 → 20과 동일 구성(통일감). 좌=구간분할.png, 우=fan-in 도식. -->
+        <section class="t-diagram" data-sensitivity="internal-ok">
+          <h2>Media Intelligence</h2>
+          <div class="split-2">
+            <img class="asset-img" src="assets/images/구간분할.png" alt="구간 분할 — 유사 Shot 묶기" />
+            <svg class="svg-diagram" viewBox="0 0 720 520" role="img"
+                 aria-label="AutoCam·키워드 하이라이트·음성 인식 → 정보의 통합/생성">
+              <rect class="dia-box" x="20" y="40"  width="300" height="110" rx="6"/>
+              <text class="dia-label" x="170" y="100">AutoCam</text>
+              <rect class="dia-box" x="20" y="205" width="300" height="110" rx="6"/>
+              <text class="dia-label small" x="170" y="265">키워드 하이라이트</text>
+              <rect class="dia-box" x="20" y="370" width="300" height="110" rx="6"/>
+              <text class="dia-label" x="170" y="430">음성 인식</text>
+              <line class="dia-edge" x1="320" y1="95"  x2="430" y2="255" marker-end="url(#arrow)"/>
+              <line class="dia-edge" x1="320" y1="260" x2="430" y2="260" marker-end="url(#arrow)"/>
+              <line class="dia-edge" x1="320" y1="425" x2="430" y2="265" marker-end="url(#arrow)"/>
+              <rect class="dia-box accentsoft" x="430" y="190" width="270" height="140" rx="6"/>
+              <text class="dia-label small" x="565" y="248">정보의 통합</text>
+              <text class="dia-label small" x="565" y="282">/ 생성</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- ============ Slide 22 — Media Intelligence (funnel 1→3→1, 한글) ============ -->
+        <section class="t-diagram" data-sensitivity="internal-ok">
+          <h2>Media Intelligence</h2>
+          <svg class="svg-diagram" viewBox="0 0 1500 480" role="img"
+               aria-label="구간 분할 → 3엔진 → 정보의 통합">
+            <!-- input -->
+            <rect class="dia-box" x="40" y="190" width="240" height="100" rx="2"/>
+            <text class="dia-label" x="160" y="240">구간 분할</text>
+            <!-- fan-out -->
+            <line class="dia-edge" x1="280" y1="240" x2="560" y2="90"  marker-end="url(#arrow)"/>
+            <line class="dia-edge" x1="280" y1="240" x2="560" y2="240" marker-end="url(#arrow)"/>
+            <line class="dia-edge" x1="280" y1="240" x2="560" y2="390" marker-end="url(#arrow)"/>
+            <!-- 3 engines -->
+            <rect class="dia-box" x="560" y="40"  width="360" height="100" rx="2"/>
+            <text class="dia-label" x="740" y="90">AutoCam</text>
+            <rect class="dia-box" x="560" y="190" width="360" height="100" rx="2"/>
+            <text class="dia-label" x="740" y="240">키워드 하이라이트</text>
+            <rect class="dia-box" x="560" y="340" width="360" height="100" rx="2"/>
+            <text class="dia-label" x="740" y="390">음성 인식</text>
+            <!-- fan-in -->
+            <line class="dia-edge" x1="920" y1="90"  x2="1200" y2="240" marker-end="url(#arrow)"/>
+            <line class="dia-edge" x1="920" y1="240" x2="1200" y2="240" marker-end="url(#arrow)"/>
+            <line class="dia-edge" x1="920" y1="390" x2="1200" y2="240" marker-end="url(#arrow)"/>
+            <rect class="dia-box" x="1200" y="190" width="260" height="100" rx="2"/>
+            <text class="dia-label" x="1330" y="240">정보의 통합</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 23 — Media Intelligence - Multimodal 구간 분석 ★ ============ -->
+        <section class="t-diagram" data-sensitivity="internal-ok">
+          <h2>Media Intelligence - Multimodal 구간 분석</h2>
+          <div class="split-2">
+            <!-- 좌: embed-strip → 비디오 모델 → 구간 → 3분석 -->
+            <svg class="svg-diagram" viewBox="0 0 680 460" role="img"
+                 aria-label="구간 분석 multimodal">
+              <defs>
+                <linearGradient id="embedGrad27" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#9ec5fe"/>
+                  <stop offset="35%" stop-color="#1864ab"/>
+                  <stop offset="60%" stop-color="#e599f7"/>
+                  <stop offset="100%" stop-color="#a61e4d"/>
+                </linearGradient>
+              </defs>
+              <rect x="20" y="20" width="640" height="36" fill="url(#embedGrad27)"/>
+              <g>
+                <rect class="embed-strip-rect" x="20"  y="74" width="70" height="36" fill="#74c0fc"/>
+                <rect class="embed-strip-rect" x="95"  y="74" width="70" height="36" fill="#1c7ed6"/>
+                <rect class="embed-strip-rect" x="170" y="74" width="70" height="36" fill="#1864ab"/>
+                <rect class="embed-strip-rect" x="245" y="74" width="70" height="36" fill="#d0bfff"/>
+                <rect class="embed-strip-rect" x="320" y="74" width="70" height="36" fill="#b197fc"/>
+                <rect class="embed-strip-rect" x="395" y="74" width="70" height="36" fill="#ffc9c9"/>
+                <rect class="embed-strip-rect" x="470" y="74" width="70" height="36" fill="#ff8787"/>
+              </g>
+              <rect class="dia-box plain" x="20" y="150" width="640" height="60" rx="2"/>
+              <text class="dia-label small" x="340" y="180">비디오 모델</text>
+              <line class="dia-edge" x1="340" y1="110" x2="340" y2="150" marker-end="url(#arrow)"/>
+              <!-- selected segment -->
+              <rect x="250" y="250" width="90" height="44" fill="#1864ab" stroke="#b83227" stroke-width="3"/>
+              <line class="dia-edge" x1="340" y1="210" x2="295" y2="250" marker-end="url(#arrow)"/>
+              <!-- 3 analysis boxes -->
+              <rect class="dia-box accentsoft" x="20"  y="370" width="190" height="56" rx="8"/>
+              <text class="dia-label small" x="115" y="398">인물 인식</text>
+              <rect class="dia-box accentsoft" x="245" y="370" width="190" height="56" rx="8"/>
+              <text class="dia-label small" x="340" y="398">음성 인식</text>
+              <rect class="dia-box accentsoft" x="470" y="370" width="190" height="56" rx="8"/>
+              <text class="dia-label small" x="565" y="398">키워드 분석</text>
+              <line class="dia-edge" x1="295" y1="294" x2="115" y2="370" marker-end="url(#arrow)"/>
+              <line class="dia-edge" x1="295" y1="294" x2="340" y2="370" marker-end="url(#arrow)"/>
+              <line class="dia-edge" x1="295" y1="294" x2="565" y2="370" marker-end="url(#arrow)"/>
+            </svg>
+            <!-- 우: 인용문 → DB → 구간 + 표 -->
+            <div class="stack-v">
+              <svg viewBox="0 0 660 150" style="width:100%;height:auto" role="img"
+                   aria-label="질의 → 분석 index DB → 18번 구간">
+                <text x="10" y="40" font-family="var(--font-sans)" font-size="20">
+                  <tspan fill="#1864ab" font-weight="700">"김종민</tspan><tspan fill="#1a1a1a">이 정원에서</tspan>
+                </text>
+                <text x="40" y="68" font-family="var(--font-sans)" font-size="20" fill="#1a1a1a">웃으면서</text>
+                <text x="10" y="96" font-family="var(--font-sans)" font-size="20" fill="#b83227">결혼식에 대해 이야기"</text>
+                <line class="dia-edge" x1="280" y1="60" x2="340" y2="60" marker-end="url(#arrow)"/>
+                <!-- cylinder DB -->
+                <ellipse cx="420" cy="38" rx="55" ry="14" fill="#e9ecef" stroke="#888"/>
+                <rect x="365" y="38" width="110" height="50" fill="#e9ecef" stroke="#888"/>
+                <ellipse cx="420" cy="88" rx="55" ry="14" fill="#dee2e6" stroke="#888"/>
+                <text x="420" y="64" class="dia-label small" font-size="16">분석 index DB</text>
+                <line class="dia-edge" x1="480" y1="60" x2="540" y2="60" marker-end="url(#arrow)"/>
+                <text x="600" y="66" font-family="var(--font-sans)" font-size="20" text-anchor="end">"18번 구간"</text>
+              </svg>
+              <table class="compact">
+                <thead>
+                  <tr><th>구간</th><th>V-임베딩</th><th>인물</th><th>음성인식</th><th>키워드</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>#17</td><td></td><td>조세호, 김종민</td><td></td><td>스튜디오</td></tr>
+                  <tr class="row-highlight"><td>#18</td><td></td><td>김종민</td><td>화자1: 제가 드디어 장가를…</td><td>정원, 웃는 표정</td></tr>
+                  <tr><td>#19</td><td></td><td>딘딘, 조세호</td><td></td><td>공원</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 24 — Media Intelligence - 영상 구조화 (영상) ============ -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2>Media Intelligence - 영상 구조화</h2>
+          <div class="video-frame video-fill">
+            <div class="video-placeholder">
+              <div class="asset-label">▶ Scene Structuring 데모</div>
+              <div class="asset-note">영상은 발표 시 재생 (외부 호스팅 예정)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 25 — Media Intelligence - 장면 검색 (영상) ============ -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2>Media Intelligence - 장면 검색</h2>
+          <div class="video-frame video-fill">
+            <div class="video-placeholder">
+              <div class="asset-label">▶ Scene Search 데모</div>
+              <div class="asset-note">영상은 발표 시 재생 (외부 호스팅 예정)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Slide 26 — Media Intelligence - 장면요약 (라이브 임베드) ============ -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2>Media Intelligence - 장면요약</h2>
+          <!-- 라이브 임베드: 내부망 서비스 (발표자 네트워크에서만 로드됨) -->
+          <div class="embed-frame">
+            <iframe src="http://dev-copparo-ncl.nfra.io/" title="장면요약 데모"
+                    loading="lazy" referrerpolicy="no-referrer"></iframe>
+            <p class="embed-fallback">로드되지 않으면 → <a href="http://dev-copparo-ncl.nfra.io/" target="_blank" rel="noopener">dev-copparo-ncl.nfra.io</a> (내부망)</p>
+          </div>
+        </section>
+
+        <!-- ============ Slide 27 — Media Intelligence - Related Research ============ -->
+        <section class="t-paper" data-sensitivity="public">
+          <h2>Media Intelligence - Related Research</h2>
+          <p class="subtitle-gray">VLM의 TOKEN 효율화를 위해 계층적인 spatio-temporal 토큰 머징 제안</p>
+          <img class="asset-img" src="assets/images/sttm_architecture.png" alt="Multi-Granular Spatio-Temporal Token Merging — Step 1 Spatial Merging, Step 2 Temporal Merging" />
+          <p class="ref-cite center">
+            J. Hyun, S. Hwang, S. H. Han, T. Kim, I. Lee, D. Wee, J.-Y. Lee, S. J. Kim, M. Shim,
+            <a href="https://www.jshyun.me/projects/sttm" target="_blank" rel="noopener">“Multi-Granular Spatio-Temporal Token Merging for Training-Free Acceleration of Video LLMs”</a>,
+            <span class="ref-venue">ICCV 2025</span>.
+          </p>
+        </section>
+
+        <!-- ============ Slide 28 — AdVoost I2M (데모 영상) ============ -->
+        <!-- AI 광고 소재 생성 시스템 구축기 (박철우·이은솔 NAVER) YouTube 29:28~39:40 구간 -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2>AdVoost I2M</h2>
+          <div class="video-frame">
+            <iframe
+              src="https://www.youtube.com/embed/H1-VkEwlLNU?start=1768&amp;end=2380&amp;rel=0"
+              title="AI 광고 소재 생성 시스템 구축기 (박철우·이은솔, NAVER)"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>
+        </section>
+
+        <!-- ============ Slide 29 — ADVoost I2M (I2V 제약 — 광고 부적합 클립) ============ -->
+        <section class="t-failure" data-sensitivity="internal-ok">
+          <h2>ADVoost I2M</h2>
+          <p class="subtitle-gray">기존 I2V 모델은 광고에 부적합한 클립을 생성합니다.</p>
+          <div class="img-grid-3">
+            <img class="asset-img" src="assets/images/i2v_constraint_text_change_bottles.gif" alt="기존 I2V — 텍스트(라벨)가 변형되는 실패 사례 (bottles)" />
+            <img class="asset-img" src="assets/images/i2v_constraint_text_change_flames.gif" alt="기존 I2V — 텍스트가 변형되는 실패 사례 (flames)" />
+            <img class="asset-img" src="assets/images/i2v_constraint_text_removal_camera.gif" alt="기존 I2V — 텍스트가 사라지는 실패 사례 (camera)" />
+          </div>
+        </section>
+
+        <!-- ============ Slide 30 — ADVoost I2M - 정보 재조합을 위한 시스템 (Necro-GEN GIF) ============ -->
+        <!-- GIF 출처: 위키 N-Innovation25 "구조 및 동작 설명" 섹션 (necro-gen.gif, < Necro-GEN의 영상 생성 >) -->
+        <section class="t-demo" data-sensitivity="internal-ok">
+          <h2>ADVoost I2M - 정보 재조합을 위한 시스템</h2>
+          <p class="subtitle-gray">광고에 적합한 클립 생성을 위해 프롬프트를 보정합니다</p>
+          <div class="video-frame">
+            <img class="asset-img" src="assets/images/necro-gen.gif" alt="ADVoost I2M (Necro) — 이미지·프롬프트 기반 영상 생성 동작" />
+          </div>
+        </section>
+
+        <!-- ============ Slide 31 — ADVoost I2M - 서빙 효율화를 위한 노력 (SeaCache) ============ -->
+        <section class="t-paper" data-sensitivity="public">
+          <h2>ADVoost I2M - 서빙 효율화를 위한 노력</h2>
+          <p class="subtitle-gray">비용 절감을 위해 지속적인 연구개발을 합니다</p>
+          <div class="img-grid-2">
+            <div>
+              <div class="col-label center">Teaser</div>
+              <img class="asset-img" src="assets/images/seacache-teaser.png" alt="SeaCache teaser — diffusion 가속 캐싱" />
+            </div>
+            <div>
+              <div class="col-label center">Method overview</div>
+              <img class="asset-img" src="assets/images/seacache-structure.jpg" alt="SeaCache method overview — spectral-evolution-aware cache 구조" />
+            </div>
+          </div>
+          <p class="ref-cite center">
+            Figure from
+            J. Chung, S. Hyun, M. Lee, B. Han, G. Cha, D. Wee, Y. Hong, J.-P. Heo,
+            <a href="https://jiwoogit.github.io/SeaCache/" target="_blank" rel="noopener">“SeaCache: Spectral-Evolution-Aware Cache for Accelerating Diffusion Models”</a>,
+            <span class="ref-venue">CVPR 2026 (Oral)</span>.
+            <a href="https://arxiv.org/abs/2602.18993" target="_blank" rel="noopener">arXiv:2602.18993</a>
+          </p>
+        </section>
+
+        <!-- ============ Slide 32 — Agentic Editing Workflow (3박스, Agentic 강조) [신규] ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>Agentic Editing Workflow</h2>
+          <p class="subtitle-gray">통합된 정보를 기반으로 워크플로우를 자동화합니다.</p>
+          <svg class="svg-diagram" viewBox="0 0 1400 320" role="img"
+               aria-label="Understanding → Multimodal Intelligence → Agentic Editing Workflow(강조)">
+            <rect class="evo-box stage1" x="60"   y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="240" y="170">Understanding</text>
+            <line class="dia-edge" x1="420" y1="170" x2="530" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage2" x="530"  y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="710" y="152">Multimodal</text>
+            <text class="dia-label" x="710" y="186">Intelligence</text>
+            <line class="dia-edge" x1="890" y1="170" x2="1000" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage3 hl-red" x="1000" y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="1180" y="152">Agentic Editing</text>
+            <text class="dia-label" x="1180" y="186">Workflow</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 33 — Agentic Workflow System ★ ============ -->
+        <section class="t-diagram" data-sensitivity="internal-ok">
+          <h2>Agentic Workflow System 으로 진화합니다.</h2>
+          <svg class="svg-diagram tall" viewBox="0 0 1560 620" role="img"
+               aria-label="USER·Memory·Validator·Engines → Agent">
+            <!-- ── center Agent ── -->
+            <rect class="dia-box accentsoft" x="560" y="250" width="300" height="120" rx="8"/>
+            <text class="dia-label" x="710" y="318">Agent</text>
+
+            <!-- ── USER (left) → Agent ── -->
+            <rect class="dia-box" x="60" y="270" width="260" height="80" rx="6"/>
+            <text class="dia-label" x="190" y="316">USER</text>
+            <line class="dia-edge thick" x1="320" y1="310" x2="560" y2="310" marker-end="url(#arrow)"/>
+
+            <!-- ── Memory (top) → Agent ── -->
+            <rect class="dia-box" x="585" y="60" width="250" height="80" rx="6"/>
+            <text class="dia-label" x="710" y="106">Memory</text>
+            <line class="dia-edge" x1="710" y1="140" x2="710" y2="250" marker-end="url(#arrow)"/>
+
+            <!-- ── Validator (bottom) → Agent ── -->
+            <rect class="dia-box" x="585" y="480" width="250" height="80" rx="6"/>
+            <text class="dia-label" x="710" y="526">Validator</text>
+            <line class="dia-edge" x1="710" y1="480" x2="710" y2="370" marker-end="url(#arrow)"/>
+
+            <!-- ── 3 engines (right) → Agent (fan-in to right edge) ── -->
+            <rect class="dia-box blue" x="1180" y="70"  width="330" height="100" rx="6"/>
+            <text class="dia-label small" x="1345" y="110">Media Intelligence</text>
+            <text class="dia-label small" x="1345" y="140">Engine</text>
+            <rect class="dia-box blue" x="1180" y="260" width="330" height="100" rx="6"/>
+            <text class="dia-label small" x="1345" y="300">ADVoost I2M</text>
+            <text class="dia-label small" x="1345" y="330">Engine</text>
+            <rect class="dia-box blue" x="1180" y="450" width="330" height="100" rx="6"/>
+            <text class="dia-label small" x="1345" y="490">Multimodal AI</text>
+            <text class="dia-label small" x="1345" y="520">Engine</text>
+            <!-- converge to Agent right edge (x=860), separated entry points -->
+            <line class="dia-edge" x1="1180" y1="120" x2="860" y2="285" marker-end="url(#arrow)"/>
+            <line class="dia-edge" x1="1180" y1="310" x2="860" y2="310" marker-end="url(#arrow)"/>
+            <line class="dia-edge" x1="1180" y1="500" x2="860" y2="335" marker-end="url(#arrow)"/>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 34 — Agentic Workflow System (전체화면 라이브 임베드) ============ -->
+        <!-- USER 2026-06-05: 타이틀·부제·fallback 등 모든 요소 제거, iframe 전체화면. -->
+        <section class="t-embed-full" data-sensitivity="internal-ok">
+          <div class="embed-frame">
+            <iframe src="http://10.188.64.242:8100/?project=koba/4" title="MI with Agent 데모"
+                    loading="lazy" referrerpolicy="no-referrer"></iframe>
+          </div>
+        </section>
+
+        <!-- ============ Slide 35 — Agent 시스템 (전체화면 라이브 임베드) ============ -->
+        <!-- USER 2026-06-05: 타이틀·부제·fallback 등 모든 요소 제거, iframe 전체화면. -->
+        <section class="t-embed-full" data-sensitivity="internal-ok">
+          <div class="embed-frame">
+            <iframe src="http://10.188.64.242:32127/" title="Necro with Agent 데모"
+                    loading="lazy" referrerpolicy="no-referrer"></iframe>
+          </div>
+        </section>
+
+        <!-- ============ Slide 36 — Conclusion ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>Conclusion</h2>
+          <ul>
+            <li>시장의 요구사항 -&gt; 모델 제약조건 -&gt; 차별화 요소</li>
+            <li>모델을 서비스의 요구사항에 맞게 시스템으로 구현</li>
+          </ul>
+          <!-- USER 2026-06-05: slide 32 와 동일한 evo-box 3박스 흐름으로 변경 (내부 글자 포함) -->
+          <svg class="svg-diagram" viewBox="0 0 1400 320" style="margin-top:1em" role="img"
+               aria-label="Understanding → Multimodal Intelligence → Agentic Editing Workflow">
+            <rect class="evo-box stage1" x="60"   y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="240" y="170">Understanding</text>
+            <line class="dia-edge" x1="420" y1="170" x2="530" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage2" x="530"  y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="710" y="152">Multimodal</text>
+            <text class="dia-label" x="710" y="186">Intelligence</text>
+            <line class="dia-edge" x1="890" y1="170" x2="1000" y2="170" marker-end="url(#arrow)" />
+            <rect class="evo-box stage3" x="1000" y="100" width="360" height="140" rx="6" />
+            <text class="dia-label" x="1180" y="152">Agentic Editing</text>
+            <text class="dia-label" x="1180" y="186">Workflow</text>
+          </svg>
+        </section>
+
+        <!-- ============ Slide 37 — 감사합니다 (QR) ============ -->
+        <section class="t-diagram" data-sensitivity="public">
+          <h2>감사합니다</h2>
+          <p class="subtitle-gray">저에 대해 더 알고 싶으시다면…</p>
+          <div class="qr-wrap">
+            <img class="qr-img" src="assets/images/dywee-qr.png" alt="자기소개 QR 코드"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div class="asset" style="display:none">
+              <span class="asset-path">assets/images/dywee-qr.png</span>
+              <span class="asset-desc">QR — 파일 필요</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+    <script>
+      Reveal.initialize({
+        width: 1920,
+        height: 1080,
+        margin: 0.04,
+        minScale: 0.2,
+        maxScale: 2.0,
+        hash: true,
+        slideNumber: "c/t",
+        controls: true,
+        progress: true,
+        center: false,
+        transition: "fade",
+        transitionSpeed: "fast",
+        backgroundTransition: "none",
+        plugins: [RevealNotes],
+      });
+    </script>
+  </body>
+</html>

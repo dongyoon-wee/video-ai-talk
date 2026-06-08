@@ -1,0 +1,573 @@
+/* =========================================================
+   Theme — Video AI Talk
+   Implements: tasks/09-univ-talk-prep/design-system.md
+   ========================================================= */
+
+:root {
+  /* Color */
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-secondary: #5a5a5a;
+  --color-muted: #d8d8d8;
+  --color-accent: #1f3a93;
+  --color-accent-soft: #e8ecf7;
+  --color-warning: #b83227;
+  --color-success: #1e8449;
+  --color-orange: #e67e22;
+
+  /* Type scale (1920×1080 base) */
+  --size-section-title: 72px;
+  --size-slide-title: 56px;
+  --size-message: 44px;
+  --size-body: 28px;
+  --size-caption: 20px;
+  --size-code: 24px;
+
+  /* Font */
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo",
+    "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+
+  /* Layout */
+  --safe-x: 96px;
+  --safe-y: 80px;
+}
+
+/* =========================================================
+   Base typography + slide canvas
+   ========================================================= */
+
+.reveal {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.reveal .slides {
+  text-align: left;
+}
+
+.reveal .slides > section,
+.reveal .slides > section > section {
+  padding: var(--safe-y) var(--safe-x);
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4 {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  text-transform: none;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.4em 0;
+  line-height: 1.2;
+}
+
+.reveal h1 {
+  font-size: var(--size-section-title);
+  font-weight: 700;
+}
+
+.reveal h2 {
+  font-size: var(--size-slide-title);
+  font-weight: 600;
+}
+
+.reveal h3 {
+  font-size: var(--size-message);
+  font-weight: 500;
+}
+
+.reveal p,
+.reveal li {
+  font-size: var(--size-body);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.reveal small,
+.reveal .caption,
+.reveal footer {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+}
+
+.reveal strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.reveal em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.reveal a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-accent);
+}
+
+/* =========================================================
+   Slide template classes
+   ========================================================= */
+
+/* T1. Title */
+.reveal section.t-title {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.reveal section.t-title h1 {
+  font-size: var(--size-slide-title);
+  font-weight: 600;
+}
+.reveal section.t-title .subtitle {
+  font-size: var(--size-body);
+  color: var(--color-text-secondary);
+  margin-top: 0.5em;
+}
+.reveal section.t-title .byline {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+  margin-top: 2em;
+}
+
+/* T2. Section Title */
+.reveal section.t-section {
+  background: var(--color-accent-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.reveal section.t-section .part-label {
+  font-size: var(--size-caption);
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 0.6em;
+}
+.reveal section.t-section h1 {
+  font-size: var(--size-section-title);
+}
+.reveal section.t-section .core-message {
+  font-size: var(--size-body);
+  color: var(--color-text-secondary);
+  margin-top: 0.6em;
+  max-width: 80%;
+}
+
+/* T3. Framing / One-message */
+.reveal section.t-framing {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.reveal section.t-framing .message {
+  font-size: var(--size-message);
+  font-weight: 500;
+  max-width: 80%;
+  line-height: 1.3;
+}
+.reveal section.t-framing .context {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+  margin-top: 1.5em;
+}
+
+/* T4. Diagram */
+.reveal section.t-diagram h2 {
+  margin-bottom: 0.8em;
+}
+.reveal section.t-diagram .diagram {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  max-width: 1400px;
+}
+
+/* T5. Demo */
+.reveal section.t-demo h2 {
+  margin-bottom: 0.6em;
+}
+.reveal section.t-demo .video-frame {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+  max-width: 1600px;
+}
+.reveal section.t-demo video {
+  width: 100%;
+  max-height: 900px;
+  background: #000;
+}
+/* YouTube 임베드도 동일 video-frame 포맷 (16:9) */
+.reveal section.t-demo .video-frame iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 900px;
+  border: 0;
+  background: #000;
+}
+
+/* T6. Paper */
+.reveal section.t-paper .paper-grid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 48px;
+  margin-top: 1em;
+}
+.reveal section.t-paper .paper-figure {
+  align-self: center;
+}
+.reveal section.t-paper .paper-takeaway li {
+  margin-bottom: 0.5em;
+}
+.reveal section.t-paper .citation {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+  margin-top: 1em;
+  border-top: 1px solid var(--color-muted);
+  padding-top: 0.5em;
+}
+
+/* T7. Comparison */
+.reveal section.t-comparison .compare-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), 1fr);
+  gap: 32px;
+  margin-top: 1em;
+}
+.reveal section.t-comparison .compare-col {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--color-muted);
+  padding-top: 16px;
+}
+.reveal section.t-comparison .compare-col.is-ours {
+  border-top-color: var(--color-accent);
+}
+.reveal section.t-comparison .compare-col h3 {
+  font-size: var(--size-body);
+  font-weight: 600;
+}
+.reveal section.t-comparison .compare-col .verdict {
+  font-size: var(--size-caption);
+  color: var(--color-text-secondary);
+  margin-top: 0.5em;
+}
+
+/* T8. Failure Case */
+.reveal section.t-failure h2::before {
+  content: "Failure case · ";
+  color: var(--color-warning);
+  font-weight: 600;
+}
+.reveal section.t-failure .failure-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-top: 1em;
+}
+
+/* T9. Takeaway */
+.reveal section.t-takeaway {
+  background: var(--color-accent-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.reveal section.t-takeaway .takeaway-label {
+  font-size: var(--size-caption);
+  color: var(--color-accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 1em;
+}
+.reveal section.t-takeaway .message {
+  font-size: var(--size-message);
+  font-weight: 500;
+  max-width: 85%;
+  line-height: 1.3;
+}
+
+/* T10. Appendix */
+.reveal section.t-appendix h2::before {
+  content: "Appendix · ";
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+/* =========================================================
+   Placeholder boxes (v0.5 TODO markers)
+   ========================================================= */
+
+.placeholder {
+  border: 2px dashed var(--color-muted);
+  background: #fafafa;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--size-caption);
+  padding: 24px;
+  border-radius: 8px;
+}
+
+.placeholder-video {
+  width: 100%;
+  height: 720px;
+  background: repeating-linear-gradient(
+    45deg,
+    #f5f5f7,
+    #f5f5f7 12px,
+    #ececef 12px,
+    #ececef 24px
+  );
+}
+
+.placeholder-diagram {
+  width: 100%;
+  height: 600px;
+}
+
+.placeholder-paper {
+  width: 100%;
+  height: 540px;
+}
+
+.placeholder-image {
+  width: 100%;
+  height: 420px;
+}
+
+.placeholder::before {
+  content: "TODO · ";
+  color: var(--color-warning);
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+/* =========================================================
+   Sensitivity badge (auto-rendered via attribute selector)
+   ========================================================= */
+
+.reveal .slides section[data-sensitivity]::after {
+  position: absolute;
+  top: 32px;
+  right: 32px;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.reveal .slides section[data-sensitivity="public"]::after {
+  content: "Public";
+  background: #f0f0f0;
+  color: var(--color-text-secondary);
+}
+.reveal .slides section[data-sensitivity="internal-ok"]::after {
+  content: "Internal-ok";
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.reveal .slides section[data-sensitivity="talk-only"]::after {
+  content: "Talk-only";
+  background: #fbe2dc;
+  color: var(--color-warning);
+}
+.reveal .slides section[data-sensitivity="decide-later"]::after {
+  content: "Decide-later";
+  background: #fdebd0;
+  color: var(--color-orange);
+}
+
+/* =========================================================
+   Tables (used in roadmap / customer-need mapping)
+   ========================================================= */
+
+.reveal table {
+  margin: 1em 0;
+  border-collapse: collapse;
+  width: 100%;
+}
+.reveal table th,
+.reveal table td {
+  border: none;
+  border-bottom: 1px solid var(--color-muted);
+  padding: 16px 24px;
+  font-size: var(--size-body);
+  text-align: left;
+  vertical-align: top;
+}
+.reveal table th {
+  font-weight: 600;
+  border-bottom: 2px solid var(--color-text);
+}
+
+/* =========================================================
+   Lists
+   ========================================================= */
+
+.reveal ul,
+.reveal ol {
+  margin-left: 1.2em;
+}
+.reveal ul li {
+  list-style-type: disc;
+}
+.reveal ul li::marker {
+  color: var(--color-accent);
+}
+
+/* =========================================================
+   Code
+   ========================================================= */
+
+.reveal pre,
+.reveal code {
+  font-family: var(--font-mono);
+  font-size: var(--size-code);
+  background: #f5f5f7;
+}
+.reveal pre {
+  border-left: 4px solid var(--color-accent);
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/* =========================================================
+   T11. Timeline (4-era stepped + event track)
+   ========================================================= */
+
+.reveal section.t-timeline h2 {
+  margin-bottom: 0.4em;
+}
+
+.reveal section.t-timeline .timeline {
+  display: grid;
+  grid-template-columns: 160px repeat(4, 1fr);
+  gap: 12px 16px;
+  align-items: center;
+  margin: 0.6em 0;
+}
+
+.reveal section.t-timeline .tl-row-label {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-align: right;
+  padding-right: 8px;
+}
+
+/* Event track */
+.reveal section.t-timeline .tl-event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+}
+.reveal section.t-timeline .tl-event-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid var(--color-text);
+}
+.reveal section.t-timeline .tl-event-dot.is-empty {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--color-muted);
+}
+.reveal section.t-timeline .tl-event-name {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.reveal section.t-timeline .tl-event-year {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* Era name */
+.reveal section.t-timeline .tl-era {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+  border-bottom: 2px solid var(--color-accent);
+  padding-bottom: 6px;
+}
+
+/* 2-axis bands */
+.reveal section.t-timeline .tl-band {
+  height: 30px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-family: var(--font-mono);
+}
+.reveal section.t-timeline .tl-band.level-low {
+  background: var(--color-accent-soft);
+  color: var(--color-text-secondary);
+}
+.reveal section.t-timeline .tl-band.level-high {
+  background: var(--color-accent);
+  color: white;
+}
+.reveal section.t-timeline .tl-band.is-jump::before {
+  content: "▲ ";
+  color: var(--color-warning);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+/* Papers + period rows */
+.reveal section.t-timeline .tl-papers {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  text-align: center;
+}
+.reveal section.t-timeline .tl-period {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  text-align: center;
+  border-top: 1px solid var(--color-muted);
+  padding-top: 6px;
+}
+
+/* Caption */
+.reveal section.t-timeline .caption {
+  margin-top: 1em;
+  font-size: 18px;
+  color: var(--color-text-secondary);
+}
+.reveal section.t-timeline .caption strong {
+  color: var(--color-accent);
+}
